@@ -520,7 +520,8 @@
             .attr("opacity", 0);
 
         const tooltip = d3.select("#tooltip");
-        let currentScene = 0;
+        const sceneParam = Number(new URLSearchParams(window.location.search).get("scene"));
+        let currentScene = [0, 1, 2].includes(sceneParam) ? sceneParam : 0;
         let activeRegion = null;
 
         function isVisible(d) {
@@ -591,7 +592,7 @@
             .on("click", function(event, region) {
                 activeRegion = activeRegion === region ? null : region;
                 legendButtons.attr("aria-pressed", r => String(r === activeRegion));
-                updateScene();
+                updateScene(true);
             });
 
         legendButtons.append("span")
@@ -600,7 +601,7 @@
 
         legendButtons.append("span").text(d => d);
 
-        function updateScene() {
+        function updateScene(immediate = false) {
             const s = scenes[currentScene];
             d3.select("#scene-title").text(s.title);
             d3.select("#scene-desc").text(s.desc);
@@ -608,9 +609,11 @@
                 `<strong>Spotlight — ${s.spotlight}:</strong> ${s.spotlightNote}`
             );
 
+            const dur = immediate ? 0 : 450;
+
             circles
                 .transition()
-                .duration(450)
+                .duration(dur)
                 .attr("opacity", d => (isVisible(d) ? 0.94 : 0.12));
 
             const focusNode = s.focusScholar
@@ -620,13 +623,13 @@
             if (focusNode && isVisible(focusNode)) {
                 halo
                     .transition()
-                    .duration(450)
+                    .duration(dur)
                     .attr("cx", focusNode.x)
                     .attr("cy", focusNode.y)
                     .attr("r", focusNode.r + 6)
                     .attr("opacity", 1);
             } else {
-                halo.transition().duration(250).attr("opacity", 0);
+                halo.transition().duration(immediate ? 0 : 250).attr("opacity", 0);
             }
 
             d3.select("#prevBtn").property("disabled", currentScene === 0);
@@ -640,23 +643,23 @@
         d3.select("#prevBtn").on("click", () => {
             if (currentScene > 0) {
                 currentScene -= 1;
-                updateScene();
+                updateScene(true);
             }
         });
 
         d3.select("#nextBtn").on("click", () => {
             if (currentScene < scenes.length - 1) {
                 currentScene += 1;
-                updateScene();
+                updateScene(true);
             }
         });
 
         d3.selectAll(".era-tab").on("click", function() {
             currentScene = Number(this.dataset.scene);
-            updateScene();
+            updateScene(true);
         });
 
-        updateScene();
+        updateScene(true);
     </script>
 </body>
 </html>
