@@ -55,9 +55,28 @@
         /* Axis styling */
         .domain, .tick line { stroke: #bdc3c7; }
         .tick text { font-size: 12px; fill: #7f8c8d; }
+        .top-nav {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            max-width: 960px; margin: 0 auto 16px auto; padding: 10px 16px;
+            background: #13294B; color: #fff; border-radius: 8px; font-size: 14px; font-weight: 600;
+        }
+        .top-nav a { color: #dbe4f0; text-decoration: none; }
+        .top-nav a:hover { color: #FF5F05; }
+        .top-nav .back-link { color: #fff; font-weight: 700; }
+        .top-nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
     </style>
 </head>
 <body>
+    <nav class="top-nav" aria-label="Site navigation">
+        <a class="back-link" href="../index.html#projects">← Back to viper.surf</a>
+        <div class="top-nav-links">
+            <a href="https://suwar.viper.surf" target="_blank" rel="noopener">suwar.viper.surf</a>
+            <a href="https://reverb.viper.surf" target="_blank" rel="noopener">reverb.viper.surf</a>
+            <a href="https://uiuc.viper.surf" target="_blank" rel="noopener">uiuc.viper.surf</a>
+            <a href="https://rip.viper.surf" target="_blank" rel="noopener">rip.viper.surf</a>
+            <a href="https://class.viper.surf" target="_blank" rel="noopener">class.viper.surf</a>
+        </div>
+    </nav>
 
     <h1>The Islamic Golden Age & Scientific Lineages</h1>
     <h3 id="scene-title">Scene 1: The Early Establishments</h3>
