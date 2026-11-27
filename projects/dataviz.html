@@ -2,277 +2,661 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>The Islamic Golden Age</title>
-    <!-- Core D3 and D3-Annotation Libraries -->
-    <script src="https://d3js.org/d3.v5.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-annotation/2.5.1/d3-annotation.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Islamic Golden Age — Interactive Data Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #fdfbf7; 
-            color: #2c3e50; 
-            text-align: center; 
-            margin: 0;
-            padding: 20px;
+        :root {
+            --illini-blue: #13294B;
+            --illini-orange: #FF5F05;
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --ink: #1c2733;
+            --muted: #526273;
+            --line: #dce3ec;
         }
-        h1 { margin-bottom: 5px; }
-        #scene-desc { max-width: 700px; margin: 10px auto 20px auto; color: #555; height: 40px; }
-        
-        #chart-container { 
-            display: inline-block; 
-            position: relative; /* Crucial for tooltip positioning */
-        }
-        svg { 
-            background-color: white; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
-            border-radius: 8px;
-        }
-        
-        /* Buttons */
-        .controls { margin-bottom: 20px; }
-        button { 
-            padding: 10px 24px; font-size: 16px; cursor: pointer; margin: 0 10px; 
-            background-color: #2c3e50; color: white; border: none; border-radius: 4px; 
-            transition: background 0.3s;
-        }
-        button:hover { background-color: #34495e; }
-        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
-        
-        /* Tooltip */
-        #tooltip {
-            position: absolute; opacity: 0; background: rgba(44, 62, 80, 0.95);
-            color: white; padding: 12px; border-radius: 6px; pointer-events: none;
-            font-size: 13px; text-align: left; transition: opacity 0.2s;
-            width: 220px; line-height: 1.4; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
-        #tooltip strong { color: #f1c40f; font-size: 15px; }
 
-        /* Annotations */
-        .annotation-note-title { font-weight: bold; fill: #c0392b; }
-        .annotation-note-label { fill: #333; font-size: 12px; }
-        .annotation path { stroke: #c0392b; stroke-width: 2px; }
-        
-        /* Axis styling */
-        .domain, .tick line { stroke: #bdc3c7; }
-        .tick text { font-size: 12px; fill: #7f8c8d; }
-        .top-nav {
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-            max-width: 960px; margin: 0 auto 16px auto; padding: 10px 16px;
-            background: #13294B; color: #fff; border-radius: 8px; font-size: 14px; font-weight: 600;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        .top-nav a { color: #dbe4f0; text-decoration: none; }
-        .top-nav a:hover { color: #FF5F05; }
-        .top-nav .back-link { color: #fff; font-weight: 700; }
-        .top-nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+            padding: 16px;
+        }
+
+        .page {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            background: var(--illini-blue);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .top-nav a {
+            color: #dbe4f0;
+            text-decoration: none;
+        }
+
+        .top-nav a:hover {
+            color: var(--illini-orange);
+        }
+
+        .top-nav .back-link {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .top-nav-links {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        header.viz-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+            color: var(--illini-blue);
+            margin-bottom: 6px;
+        }
+
+        #scene-title {
+            font-size: 1.1rem;
+            color: #b84200;
+            margin-bottom: 6px;
+        }
+
+        #scene-desc {
+            max-width: 720px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 14px;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            background-color: var(--illini-blue);
+            color: #fff;
+            border: 2px solid var(--illini-blue);
+            border-radius: 999px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--illini-orange);
+            border-color: var(--illini-orange);
+        }
+
+        .btn:disabled {
+            background-color: #cbd5e1;
+            border-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .era-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .era-tab {
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .era-tab[aria-pressed="true"] {
+            background: #eef3f9;
+            border-color: var(--illini-blue);
+            color: var(--illini-blue);
+            font-weight: 700;
+        }
+
+        .viz-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(19, 41, 75, 0.07);
+            padding: 16px;
+            position: relative;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px 16px;
+            padding-bottom: 12px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: var(--illini-blue);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .legend-item:hover,
+        .legend-item[aria-pressed="true"] {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        #chart-container {
+            position: relative;
+            width: 100%;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .grid-line {
+            stroke: #edf2f7;
+            stroke-width: 1;
+        }
+
+        .swimlane {
+            stroke: #e2e8f0;
+            stroke-dasharray: 4 4;
+        }
+
+        .axis text {
+            font-size: 12px;
+            fill: var(--muted);
+            font-weight: 600;
+        }
+
+        .axis path,
+        .axis line {
+            stroke: #cbd5e1;
+        }
+
+        .scholar-node {
+            cursor: pointer;
+            transition: opacity 0.35s ease;
+        }
+
+        .scholar-node:focus-visible {
+            outline: none;
+        }
+
+        .scholar-halo {
+            fill: none;
+            stroke: var(--illini-orange);
+            stroke-width: 2.5;
+            stroke-dasharray: 4 3;
+            pointer-events: none;
+        }
+
+        .spotlight-bar {
+            margin-top: 12px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--illini-orange);
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .spotlight-bar strong {
+            color: var(--illini-blue);
+        }
+
+        .size-note {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        #tooltip {
+            position: fixed;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            background: rgba(19, 41, 75, 0.96);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+            max-width: 250px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            transition: opacity 0.15s ease;
+        }
+
+        #tooltip strong {
+            color: #ffb185;
+            font-size: 14px;
+        }
+
+        #tooltip .tt-meta {
+            color: #cbd5e1;
+            font-size: 12px;
+            margin: 2px 0 6px;
+        }
     </style>
 </head>
 <body>
-    <nav class="top-nav" aria-label="Site navigation">
-        <a class="back-link" href="../index.html#projects">← Back to viper.surf</a>
-        <div class="top-nav-links">
-            <a href="https://suwar.viper.surf" target="_blank" rel="noopener">suwar.viper.surf</a>
-            <a href="https://reverb.viper.surf" target="_blank" rel="noopener">reverb.viper.surf</a>
-            <a href="https://uiuc.viper.surf" target="_blank" rel="noopener">uiuc.viper.surf</a>
-            <a href="https://rip.viper.surf" target="_blank" rel="noopener">rip.viper.surf</a>
-            <a href="https://class.viper.surf" target="_blank" rel="noopener">class.viper.surf</a>
+    <div class="page">
+        <nav class="top-nav" aria-label="Site navigation">
+            <a class="back-link" href="../index.html#projects">← Back to viper.surf</a>
+            <div class="top-nav-links">
+                <a href="https://suwar.viper.surf" target="_blank" rel="noopener">suwar.viper.surf</a>
+                <a href="https://reverb.viper.surf" target="_blank" rel="noopener">reverb.viper.surf</a>
+                <a href="https://uiuc.viper.surf" target="_blank" rel="noopener">uiuc.viper.surf</a>
+                <a href="https://rip.viper.surf" target="_blank" rel="noopener">rip.viper.surf</a>
+                <a href="https://class.viper.surf" target="_blank" rel="noopener">class.viper.surf</a>
+            </div>
+        </nav>
+
+        <header class="viz-header">
+            <h1 id="chart-title">The Islamic Golden Age &amp; Scientific Lineages</h1>
+            <h2 id="scene-title">Scene 1: The Early Translation Movement</h2>
+            <p id="scene-desc">In the 8th and 9th centuries, places like Baghdad and Fez became early intellectual centers, laying the groundwork for Algebra and formal Universities.</p>
+        </header>
+
+        <div class="controls-bar">
+            <button class="btn" id="prevBtn" type="button" disabled>← Previous Era</button>
+            <div class="era-tabs" role="group" aria-label="Select era">
+                <button class="era-tab" type="button" data-scene="0" aria-pressed="true">1. Early Era (750–949)</button>
+                <button class="era-tab" type="button" data-scene="1" aria-pressed="false">2. Polymath Peak (950–1250)</button>
+                <button class="era-tab" type="button" data-scene="2" aria-pressed="false">3. Full Timeline (750–1450)</button>
+            </div>
+            <button class="btn" id="nextBtn" type="button">Next Era →</button>
         </div>
-    </nav>
 
-    <h1>The Islamic Golden Age & Scientific Lineages</h1>
-    <h3 id="scene-title">Scene 1: The Early Establishments</h3>
-    <p id="scene-desc">In the 8th and 9th centuries, places like Baghdad and Fez became the intellectual centers of the world.</p>
+        <section class="viz-card" aria-label="Interactive scholar timeline">
+            <div class="legend-bar" id="legend-bar">
+                <span class="legend-title">Regions (click to filter):</span>
+            </div>
 
-    <div class="controls">
-        <button id="prevBtn" onclick="changeScene(-1)" disabled>Previous Era</button>
-        <button id="nextBtn" onclick="changeScene(1)">Next Era</button>
+            <div id="chart-container">
+                <svg id="viz-svg" viewBox="0 0 1040 520" role="img" aria-labelledby="chart-title"></svg>
+            </div>
+
+            <div class="spotlight-bar" id="spotlight-bar">
+                <div id="spotlight-text"></div>
+                <span class="size-note">Circle size = historical impact · Hover or Tab onto any highlighted scholar</span>
+            </div>
+        </section>
     </div>
 
-    <div id="chart-container">
-        <div id="tooltip"></div>
-        <svg width="1000" height="600"></svg>
-    </div>
+    <div id="tooltip" role="status" aria-live="polite"></div>
 
     <script>
-        // --- 1. DATA (Dataset) ---
         const scholars = [
-            { name: "Al-Khwarizmi", year: 820, field: "Mathematics", location: "Baghdad", impact: 9, desc: "Father of Algebra and algorithms." },
-            { name: "Al-Kindi", year: 850, field: "Philosophy", location: "Baghdad", impact: 7, desc: "Philosopher of the Arabs, early cryptographer." },
-            { name: "Fatima al-Fihri", year: 859, field: "Education", location: "Fez", impact: 8, desc: "Founded Al Quaraouiyine, the world's oldest continually operating university." },
-            { name: "Al-Razi (Rhazes)", year: 900, field: "Medicine", location: "Baghdad", impact: 8, desc: "Pioneer in pediatrics and chemistry." },
-            { name: "Al-Farabi", year: 920, field: "Philosophy", location: "Damascus", impact: 8, desc: "The Second Teacher (after Aristotle)." },
-            { name: "Al-Zahrawi", year: 1000, field: "Medicine", location: "Cordoba", impact: 9, desc: "Father of modern surgery; invented surgical instruments." },
-            { name: "Ibn Sina (Avicenna)", year: 1010, field: "Medicine", location: "Bukhara", impact: 10, desc: "Author of The Canon of Medicine." },
-            { name: "Al-Biruni", year: 1017, field: "Astronomy", location: "Ghazni", impact: 9, desc: "Calculated Earth's radius with remarkable precision." },
-            { name: "Ibn Al-Haytham", year: 1021, field: "Optics", location: "Cairo", impact: 9, desc: "Founder of modern optics and the scientific method." },
-            { name: "Omar Khayyam", year: 1090, field: "Mathematics", location: "Nishapur", impact: 8, desc: "Poet and master of cubic equations." },
-            { name: "Al-Idrisi", year: 1154, field: "Geography", location: "Palermo", impact: 8, desc: "Created the Tabula Rogeriana, the most accurate map of the world at the time." },
-            { name: "Ibn Rushd (Averroes)", year: 1160, field: "Philosophy", location: "Cordoba", impact: 9, desc: "Defender of Aristotelian philosophy in Europe." },
-            { name: "Ibn al-Nafis", year: 1242, field: "Medicine", location: "Damascus", impact: 8, desc: "Discovered the pulmonary circulation of blood." },
-            { name: "Nasir al-Din al-Tusi", year: 1250, field: "Astronomy", location: "Maragheh", impact: 9, desc: "Created the Tusi couple, later utilized by Copernicus." },
-            { name: "Ibn Battuta", year: 1340, field: "Geography", location: "Tangier", impact: 8, desc: "Travelled more than any other pre-modern explorer." },
-            { name: "Ibn Khaldun", year: 1377, field: "Historiography", location: "Tunis", impact: 9, desc: "Father of sociology, economics, and historiography." },
-            { name: "Ulugh Beg", year: 1420, field: "Astronomy", location: "Samarkand", impact: 7, desc: "Sultan who built the great Samarkand observatory." }
+            { name: "Al-Khwarizmi", year: 820, field: "Mathematics", location: "Baghdad", region: "Iraq & Levant", impact: 9, desc: "Father of Algebra and algorithms." },
+            { name: "Al-Kindi", year: 850, field: "Philosophy", location: "Baghdad", region: "Iraq & Levant", impact: 7, desc: "Philosopher of the Arabs, early cryptographer." },
+            { name: "Fatima al-Fihri", year: 859, field: "Education", location: "Fez", region: "North Africa & Egypt", impact: 8, desc: "Founded Al Quaraouiyine, the world's oldest continually operating university." },
+            { name: "Al-Razi (Rhazes)", year: 900, field: "Medicine", location: "Baghdad", region: "Iraq & Levant", impact: 8, desc: "Pioneer in pediatrics and chemistry." },
+            { name: "Al-Farabi", year: 920, field: "Philosophy", location: "Damascus", region: "Iraq & Levant", impact: 8, desc: "The Second Teacher (after Aristotle)." },
+            { name: "Al-Zahrawi", year: 1000, field: "Medicine", location: "Cordoba", region: "Al-Andalus", impact: 9, desc: "Father of modern surgery; invented surgical instruments." },
+            { name: "Ibn Sina (Avicenna)", year: 1010, field: "Medicine", location: "Bukhara", region: "Persia & Central Asia", impact: 10, desc: "Author of The Canon of Medicine." },
+            { name: "Al-Biruni", year: 1017, field: "Astronomy", location: "Ghazni", region: "Persia & Central Asia", impact: 9, desc: "Calculated Earth's radius with remarkable precision." },
+            { name: "Ibn Al-Haytham", year: 1021, field: "Optics", location: "Cairo", region: "North Africa & Egypt", impact: 9, desc: "Founder of modern optics and the scientific method." },
+            { name: "Omar Khayyam", year: 1090, field: "Mathematics", location: "Nishapur", region: "Persia & Central Asia", impact: 8, desc: "Poet and master of cubic equations." },
+            { name: "Al-Idrisi", year: 1154, field: "Geography", location: "Palermo", region: "Mediterranean", impact: 8, desc: "Created the Tabula Rogeriana, the most accurate world map of its time." },
+            { name: "Ibn Rushd (Averroes)", year: 1160, field: "Philosophy", location: "Cordoba", region: "Al-Andalus", impact: 9, desc: "Defender of Aristotelian philosophy in Europe." },
+            { name: "Ibn al-Nafis", year: 1242, field: "Medicine", location: "Damascus", region: "Iraq & Levant", impact: 8, desc: "Discovered the pulmonary circulation of blood." },
+            { name: "Nasir al-Din al-Tusi", year: 1250, field: "Astronomy", location: "Maragheh", region: "Persia & Central Asia", impact: 9, desc: "Created the Tusi couple, later utilized by Copernicus." },
+            { name: "Ibn Battuta", year: 1340, field: "Geography", location: "Tangier", region: "North Africa & Egypt", impact: 8, desc: "Travelled more than any other pre-modern explorer." },
+            { name: "Ibn Khaldun", year: 1377, field: "Historiography", location: "Tunis", region: "North Africa & Egypt", impact: 9, desc: "Father of sociology, economics, and historiography." },
+            { name: "Ulugh Beg", year: 1420, field: "Astronomy", location: "Samarkand", region: "Persia & Central Asia", impact: 7, desc: "Sultan who built the great Samarkand observatory." }
         ];
 
-        // --- 2. PARAMETERS (State Variables) ---
-        let currentScene = 0; 
-        
-        // --- 3. SVG & SCALES SETUP ---
-        // Left margin accommodates text. Right margin accommodates the Legend.
-        const margin = { top: 60, right: 180, bottom: 60, left: 130 };
-        const width = 1000 - margin.left - margin.right;
-        const height = 600 - margin.top - margin.bottom;
+        const scenes = [
+            {
+                title: "Scene 1: The Early Translation Movement (750–949)",
+                desc: "In the 8th and 9th centuries, Baghdad and Fez became early intellectual centers, laying the groundwork for Algebra, chemistry, and formal universities.",
+                spotlight: "Al-Khwarizmi (820, Baghdad)",
+                spotlightNote: "Developed Al-Jabr (Algebra) in the House of Wisdom.",
+                focusScholar: "Al-Khwarizmi",
+                inScene: d => d.year < 950
+            },
+            {
+                title: "Scene 2: The Global Polymath Peak (950–1250)",
+                desc: "From the 10th to 13th centuries, major breakthroughs in medicine, optics, astronomy, and philosophy emerged from Cordoba to Central Asia.",
+                spotlight: "Ibn Sina (1010, Bukhara)",
+                spotlightNote: "Wrote The Canon of Medicine, a standard medical text for centuries.",
+                focusScholar: "Ibn Sina (Avicenna)",
+                inScene: d => d.year >= 950 && d.year <= 1250
+            },
+            {
+                title: "Scene 3: The Enduring Global Legacy (750–1450)",
+                desc: "Explore all 17 scholars across seven centuries. Hover or focus any circle, or click a region above to filter.",
+                spotlight: "Full Network (17 Scholars)",
+                spotlightNote: "Spanning 8 fields and 5 regions from Al-Andalus to Samarkand.",
+                focusScholar: null,
+                inScene: () => true
+            }
+        ];
 
-        const svg = d3.select("svg")
+        const regions = [
+            "Iraq & Levant",
+            "Persia & Central Asia",
+            "North Africa & Egypt",
+            "Al-Andalus",
+            "Mediterranean"
+        ];
+
+        const colorScale = d3.scaleOrdinal()
+            .domain(regions)
+            .range(["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]);
+
+        const margin = { top: 28, right: 36, bottom: 48, left: 130 };
+        const totalWidth = 1040;
+        const totalHeight = 520;
+        const width = totalWidth - margin.left - margin.right;
+        const height = totalHeight - margin.top - margin.bottom;
+
+        const svg = d3.select("#viz-svg")
             .append("g")
             .attr("transform", `translate(${margin.left},${margin.top})`);
 
-        // Scales
-        const xScale = d3.scaleLinear().domain([750, 1450]).range([0, width]);
-        const yScale = d3.scalePoint()
-            .domain([...new Set(scholars.map(d => d.field))])
-            .range([0, height])
-            .padding(0.5);
-        const rScale = d3.scaleLinear().domain([5, 10]).range([6, 22]); // Adjust circle sizes
-        const colorScale = d3.scaleOrdinal(d3.schemeCategory10)
-            .domain([...new Set(scholars.map(d => d.location))]);
+        const fields = [...new Set(scholars.map(d => d.field))];
+        const xScale = d3.scaleLinear().domain([780, 1450]).range([0, width]);
+        const yScale = d3.scalePoint().domain(fields).range([24, height - 24]).padding(0.3);
+        const rScale = d3.scaleLinear().domain([7, 10]).range([10, 20]);
+
+        // Grid & swimlanes
+        svg.append("g")
+            .attr("class", "grid")
+            .selectAll("line")
+            .data(xScale.ticks(7))
+            .enter()
+            .append("line")
+            .attr("class", "grid-line")
+            .attr("x1", d => xScale(d))
+            .attr("x2", d => xScale(d))
+            .attr("y1", 0)
+            .attr("y2", height);
+
+        svg.append("g")
+            .selectAll("line")
+            .data(fields)
+            .enter()
+            .append("line")
+            .attr("class", "swimlane")
+            .attr("x1", 0)
+            .attr("x2", width)
+            .attr("y1", d => yScale(d))
+            .attr("y2", d => yScale(d));
 
         // Axes
         svg.append("g")
+            .attr("class", "axis")
             .attr("transform", `translate(0,${height})`)
-            .call(d3.axisBottom(xScale).tickFormat(d3.format("d")));
-        svg.append("g").call(d3.axisLeft(yScale));
+            .call(d3.axisBottom(xScale).ticks(8).tickFormat(d3.format("d")));
 
-        // Draw Data Points
-        const circles = svg.selectAll("circle")
-            .data(scholars)
-            .enter()
-            .append("circle")
-            .attr("cx", d => xScale(d.year))
-            .attr("cy", d => yScale(d.field))
-            .attr("r", d => rScale(d.impact))
-            .attr("fill", d => colorScale(d.location))
-            .attr("stroke", "#34495e")
-            .attr("stroke-width", 1.5)
-            .attr("opacity", 0); // Start hidden
+        svg.append("g")
+            .attr("class", "axis")
+            .call(d3.axisLeft(yScale).tickSize(0).tickPadding(10));
 
-        // Tooltip Setup (Smart Positioning)
-        const tooltip = d3.select("#tooltip");
-        circles.on("mouseover", function(d) {
-            if(currentScene === 2) { 
-                d3.select(this).attr("stroke-width", 3).attr("stroke", "#e74c3c");
-                
-                // Get mouse coordinates relative to the chart container
-                const mousePos = d3.mouse(d3.select("#chart-container").node());
-                
-                // Smart placement: if close to the right edge, flip tooltip to the left
-                let xPos = mousePos[0] + 15;
-                if (mousePos[0] > width - 50) { 
-                    xPos = mousePos[0] - 240; 
-                }
+        // Axis label
+        svg.append("text")
+            .attr("x", width / 2)
+            .attr("y", height + 38)
+            .attr("text-anchor", "middle")
+            .attr("font-size", "12px")
+            .attr("font-weight", "700")
+            .attr("fill", "#526273")
+            .text("Year (CE)");
 
-                tooltip.style("opacity", 1)
-                       .html(`<strong>${d.name}</strong><br>
-                              <span style="color:#bdc3c7;">Year:</span> ${d.year}<br>
-                              <span style="color:#bdc3c7;">Location:</span> ${d.location}<br>
-                              <hr style="border:0; border-top:1px solid #7f8c8d; margin:5px 0;">
-                              <i>${d.desc}</i>`)
-                       .style("left", xPos + "px")
-                       .style("top", (mousePos[1] - 40) + "px");
-            }
-        }).on("mouseout", function() {
-            d3.select(this).attr("stroke-width", 1.5).attr("stroke", "#34495e");
-            tooltip.style("opacity", 0);
+        // Resolve circle collisions deterministically so NO circles ever overlap
+        const nodes = scholars.map(d => ({
+            ...d,
+            x0: xScale(d.year),
+            y0: yScale(d.field),
+            x: xScale(d.year),
+            y: yScale(d.field),
+            r: rScale(d.impact)
+        }));
+
+        const sim = d3.forceSimulation(nodes)
+            .force("x", d3.forceX(d => d.x0).strength(0.65))
+            .force("y", d3.forceY(d => d.y0).strength(0.95))
+            .force("collide", d3.forceCollide(d => d.r + 5).iterations(6))
+            .stop();
+
+        for (let i = 0; i < 240; i++) sim.tick();
+
+        // Clamp within chart bounds
+        nodes.forEach(d => {
+            d.x = Math.max(d.r + 2, Math.min(width - d.r - 2, d.x));
+            d.y = Math.max(d.r + 2, Math.min(height - d.r - 2, d.y));
         });
 
-        // --- 4. LEGEND ---
-        // Placed completely outside the chart to the right
-        const legend = svg.append("g")
-            .attr("transform", `translate(${width + 30}, 20)`);
+        // Subtle leader line if collision-resolution nudged a circle off its exact x0/y0
+        svg.append("g")
+            .selectAll("line")
+            .data(nodes.filter(d => Math.hypot(d.x - d.x0, d.y - d.y0) > 2))
+            .enter()
+            .append("line")
+            .attr("x1", d => d.x0)
+            .attr("y1", d => d.y0)
+            .attr("x2", d => d.x)
+            .attr("y2", d => d.y)
+            .attr("stroke", "#cbd5e1")
+            .attr("stroke-width", 1);
 
-        legend.append("text")
-            .attr("x", 0).attr("y", -10)
-            .text("Locations")
-            .attr("font-weight", "bold").attr("fill", "#2c3e50");
+        // Spotlight halo (moves to featured scholar per scene)
+        const halo = svg.append("circle")
+            .attr("class", "scholar-halo")
+            .attr("opacity", 0);
 
-        const locations = colorScale.domain();
-        
-        legend.selectAll("rect")
-            .data(locations)
-            .enter().append("rect")
-            .attr("x", 0).attr("y", (d, i) => i * 22)
-            .attr("width", 14).attr("height", 14).attr("rx", 3)
-            .attr("fill", d => colorScale(d));
+        const tooltip = d3.select("#tooltip");
+        let currentScene = 0;
+        let activeRegion = null;
 
-        legend.selectAll("text.label")
-            .data(locations)
-            .enter().append("text").attr("class", "label")
-            .attr("x", 22).attr("y", (d, i) => i * 22 + 11)
-            .text(d => d)
-            .attr("font-size", "13px").attr("fill", "#555");
+        function isVisible(d) {
+            const sceneMatch = scenes[currentScene].inScene(d);
+            const regionMatch = !activeRegion || d.region === activeRegion;
+            return sceneMatch && regionMatch;
+        }
 
-        // --- 5. SCENES & ANNOTATIONS LOGIC ---
-        const annotations = [
-            [{ // Scene 0
-                note: { label: "Developed Al-Jabr (Algebra) in the House of Wisdom.", title: "Al-Khwarizmi" },
-                x: xScale(820), y: yScale("Mathematics"), dx: 40, dy: -10 
-            }],
-            [{ // Scene 1
-                note: { label: "Wrote the Canon of Medicine, the standard medical text for centuries.", title: "Ibn Sina" },
-                x: xScale(1010), y: yScale("Medicine"), dx: 40, dy: -30 
-            }],
-            [{ // Scene 2
-                note: { label: "Hover over any circle to explore all 17 scholars and their massive contributions.", title: "Explore the Full Network" },
-                // Placed safely in the upper-right section of the graph
-                x: xScale(1300), y: yScale("Philosophy"), dx: -40, dy: -30
-            }]
-        ];
+        function showTooltip(event, d) {
+            const target = event.currentTarget;
+            const rect = target.getBoundingClientRect();
+            const ttWidth = 250;
+            let left = rect.right + 10;
+            if (left + ttWidth > window.innerWidth - 12) {
+                left = Math.max(12, rect.left - ttWidth - 10);
+            }
+            const top = Math.max(12, Math.min(window.innerHeight - 140, rect.top - 10));
 
-        const makeAnnotations = d3.annotation().type(d3.annotationCallout);
-        const annotationGroup = svg.append("g").attr("class", "annotation-group");
+            tooltip
+                .style("opacity", 1)
+                .style("left", `${left}px`)
+                .style("top", `${top}px`)
+                .html(
+                    `<strong>${d.name}</strong>` +
+                    `<div class="tt-meta">${d.year} CE · ${d.location} (${d.region}) · ${d.field}</div>` +
+                    `<div>${d.desc}</div>`
+                );
+        }
 
-        function updateScene() {
-            const titles = [
-                "Scene 1: The Early Translation Movement", 
-                "Scene 2: The Global Polymath Peak", 
-                "Scene 3: The Enduring Global Legacy"
-            ];
-            const desc = [
-                "In the 8th and 9th centuries, places like Baghdad and Fez became early intellectual centers, laying the groundwork for Algebra and formal Universities.",
-                "From the 10th to 13th centuries, major advancements emerged across the empire, reaching as far as Cordoba, Spain.",
-                "The legacy stretched across centuries and continents. You may now explore freely using your mouse."
-            ];
-            d3.select("#scene-title").text(titles[currentScene]);
-            d3.select("#scene-desc").text(desc[currentScene]);
+        function hideTooltip() {
+            tooltip.style("opacity", 0);
+        }
 
-            // Update Data Visibility (State Changes)
-            circles.transition().duration(1000).attr("opacity", d => {
-                if (currentScene === 0) return d.year < 950 ? 1 : 0.05; // Dim future scholars heavily
-                if (currentScene === 1) return d.year >= 950 && d.year <= 1250 ? 1 : 0.05; 
-                return 1; // Scene 2: All visible
+        const circles = svg.append("g")
+            .selectAll("circle")
+            .data(nodes)
+            .enter()
+            .append("circle")
+            .attr("class", "scholar-node")
+            .attr("cx", d => d.x)
+            .attr("cy", d => d.y)
+            .attr("r", d => d.r)
+            .attr("fill", d => colorScale(d.region))
+            .attr("stroke", "#13294B")
+            .attr("stroke-width", 1.5)
+            .attr("tabindex", 0)
+            .attr("role", "button")
+            .attr("aria-label", d => `${d.name}, ${d.year} CE, ${d.location}, ${d.field}: ${d.desc}`)
+            .on("mouseenter focus", function(event, d) {
+                if (!isVisible(d)) return;
+                d3.select(this).attr("stroke", "#FF5F05").attr("stroke-width", 3);
+                showTooltip(event, d);
+            })
+            .on("mouseleave blur", function() {
+                d3.select(this).attr("stroke", "#13294B").attr("stroke-width", 1.5);
+                hideTooltip();
             });
 
-            // Update Annotations
-            makeAnnotations.annotations(annotations[currentScene]);
-            annotationGroup.call(makeAnnotations);
-            
-            // Initial animation for the annotation
-            annotationGroup.style("opacity", 0).transition().duration(1000).style("opacity", 1);
+        // Interactive region legend
+        const legendBar = d3.select("#legend-bar");
+        const legendButtons = legendBar.selectAll("button.legend-item")
+            .data(regions)
+            .enter()
+            .append("button")
+            .attr("type", "button")
+            .attr("class", "legend-item")
+            .attr("aria-pressed", "false")
+            .on("click", function(event, region) {
+                activeRegion = activeRegion === region ? null : region;
+                legendButtons.attr("aria-pressed", r => String(r === activeRegion));
+                updateScene();
+            });
 
-            // Update Buttons
+        legendButtons.append("span")
+            .attr("class", "legend-swatch")
+            .style("background-color", d => colorScale(d));
+
+        legendButtons.append("span").text(d => d);
+
+        function updateScene() {
+            const s = scenes[currentScene];
+            d3.select("#scene-title").text(s.title);
+            d3.select("#scene-desc").text(s.desc);
+            d3.select("#spotlight-text").html(
+                `<strong>Spotlight — ${s.spotlight}:</strong> ${s.spotlightNote}`
+            );
+
+            circles
+                .transition()
+                .duration(450)
+                .attr("opacity", d => (isVisible(d) ? 0.94 : 0.12));
+
+            const focusNode = s.focusScholar
+                ? nodes.find(d => d.name === s.focusScholar)
+                : null;
+
+            if (focusNode && isVisible(focusNode)) {
+                halo
+                    .transition()
+                    .duration(450)
+                    .attr("cx", focusNode.x)
+                    .attr("cy", focusNode.y)
+                    .attr("r", focusNode.r + 6)
+                    .attr("opacity", 1);
+            } else {
+                halo.transition().duration(250).attr("opacity", 0);
+            }
+
             d3.select("#prevBtn").property("disabled", currentScene === 0);
-            d3.select("#nextBtn").property("disabled", currentScene === 2);
+            d3.select("#nextBtn").property("disabled", currentScene === scenes.length - 1);
+            d3.selectAll(".era-tab").attr("aria-pressed", function() {
+                return String(Number(this.dataset.scene) === currentScene);
+            });
+            hideTooltip();
         }
 
-        // --- 6. TRIGGER HANDLER ---
-        function changeScene(direction) {
-            currentScene += direction;
+        d3.select("#prevBtn").on("click", () => {
+            if (currentScene > 0) {
+                currentScene -= 1;
+                updateScene();
+            }
+        });
+
+        d3.select("#nextBtn").on("click", () => {
+            if (currentScene < scenes.length - 1) {
+                currentScene += 1;
+                updateScene();
+            }
+        });
+
+        d3.selectAll(".era-tab").on("click", function() {
+            currentScene = Number(this.dataset.scene);
             updateScene();
-        }
+        });
 
-        // Initialize first scene
         updateScene();
-
     </script>
 </body>
 </html>
